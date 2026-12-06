@@ -1,0 +1,62 @@
+[package]
+name = "tausvpn_client"
+version = "0.4.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[dependencies]
+base64 = "0.22"
+iced = { version = "0.14.0", features = ["canvas", "svg", "tokio"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+# Already in the tree through rustls: SHA-256 of wireguard.dll, no new crate.
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "prefer-post-quantum", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+taus_library = { version = "0.1.0", path = "../tausvp_library/taus_library", default-features = false, features = ["exits-verify"] }
+taus_tunnel = { path = "../tausvpn_tunnel" }
+tokio = { version = "1", features = ["fs", "process", "rt", "time"] }
+zeroize = { version = "1", default-features = false, features = ["alloc"] }
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.101"
+features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_Security_Cryptography",
+    "Win32_Security_Cryptography_Catalog",
+    "Win32_Security_Cryptography_Sip",
+    "Win32_Security_WinTrust",
+    "Win32_System_Services",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[dev-dependencies]
+# Test certificates for the exit-API TLS test only.
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "aws_lc_rs", "pem"] }
+taus_library = { path = "../tausvp_library/taus_library", default-features = false, features = ["exits-sign", "pq-test-keys"] }
+
+[target.'cfg(windows)'.build-dependencies]
+embed-manifest = "1.4"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
+opt-level = 3
+
+# For test copies: `cargo build --profile quick` (lands in <target>/quick/). Thin LTO over
+# 16 units rebuilds in about half the time of the release profile (97 s against 201 s); publish only
+# builds from the release profile.
+[profile.quick]
+inherits = "release"
+lto = "thin"
+codegen-units = 16

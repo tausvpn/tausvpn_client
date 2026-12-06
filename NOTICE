@@ -1,0 +1,6 @@
+Additional permission under GNU GPL version 3 section 7
+
+If you combine this program with WireGuard LLC's unmodified wireguard.dll (WireGuardNT), used only through
+the functions declared in wireguard.h, you may convey the combined work, and you may distribute that
+wireguard.dll alongside it under its own licence. The Corresponding Source for the combination need not
+include wireguard.dll.
